@@ -1,6 +1,6 @@
 ﻿namespace Tasks;
 
-// Сериализация списка объектов в JSON и десериализация
+//Сериализация списка объектов в JSON и десериализация
 
 public class Product
 {
@@ -18,7 +18,11 @@ public static class Task10_JsonListOperations
         * 2. Использовать System.Text.Json для сериализации списка в JSON-строку.
         * 3. Вернуть полученную строку.
         */
-        throw new NotImplementedException();
+
+        if (products == null)
+            throw new ArgumentNullException(nameof(products));
+
+        return System.Text.Json.JsonSerializer.Serialize(products);
     }
 
     public static List<Product> DeserializeProductList(string json)
@@ -29,7 +33,23 @@ public static class Task10_JsonListOperations
         * 3. Если в процессе десериализации возникает JsonException или полученный объект == null — бросить ArgumentException.
         * 4. Вернуть лист продуктов.
         */
-        throw new NotImplementedException();
+
+        if (string.IsNullOrEmpty(json))
+            throw new ArgumentException("JSON string cannot be null or empty", nameof(json));
+
+        try
+        {
+            var products = System.Text.Json.JsonSerializer.Deserialize<List<Product>>(json);
+
+            if (products == null)
+                throw new ArgumentException("Deserialized result is null", nameof(json));
+
+            return products;
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            throw new ArgumentException("Invalid JSON format", nameof(json), ex);
+        }
     }
 
     public static List<Product> GetProductsCheaperThan(List<Product> products, decimal maxPrice)
@@ -39,6 +59,10 @@ public static class Task10_JsonListOperations
         * 2. Отфильтровать продукты с Price < maxPrice (LINQ Where).
         * 3. Вернуть новый список.
         */
-        throw new NotImplementedException();
+
+        if (products == null)
+            throw new ArgumentNullException(nameof(products));
+
+        return products.Where(p => p.Price < maxPrice).ToList();
     }
 }

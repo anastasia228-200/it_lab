@@ -29,7 +29,18 @@ public class BankAccountWithHistory
         * 2. Инициализировать balance и history = new List<Transaction>().
         * 3. Добавить в history начальную транзакцию с типом "Deposit" и суммой initialBalance (Timestamp — сейчас).
         */
-        throw new NotImplementedException();
+
+        if (initialBalance < 0)
+            throw new ArgumentException("Initial balance cannot be negative", nameof(initialBalance));
+
+        balance = initialBalance;
+        history = new List<Transaction>();
+
+        //добавляем начальную транзакцию как депозит
+        if (initialBalance > 0)
+        {
+            history.Add(new Transaction(DateTime.Now, initialBalance, "Deposit"));
+        }
     }
 
     public void Deposit(decimal amount)
@@ -38,7 +49,12 @@ public class BankAccountWithHistory
         * 1. Если amount <= 0 — ArgumentException.
         * 2. Увеличить balance, добавить Transaction с текущим временем, type="Deposit".
         */
-        throw new NotImplementedException();
+
+        if (amount <= 0)
+            throw new ArgumentException("Deposit amount must be positive", nameof(amount));
+
+        balance += amount;
+        history.Add(new Transaction(DateTime.Now, amount, "Deposit"));
     }
 
     public void Withdraw(decimal amount)
@@ -48,7 +64,15 @@ public class BankAccountWithHistory
         * 2. Если amount > balance — InvalidOperationException.
         * 3. Уменьшить balance, добавить Transaction с текущим временем, type="Withdraw".
         */
-        throw new NotImplementedException();
+
+        if (amount <= 0)
+            throw new ArgumentException("Withdrawal amount must be positive", nameof(amount));
+
+        if (amount > balance)
+            throw new InvalidOperationException("Insufficient funds for withdrawal");
+
+        balance -= amount;
+        history.Add(new Transaction(DateTime.Now, amount, "Withdraw"));
     }
 
     public decimal SumDepositsByDate(DateTime date)
@@ -57,6 +81,9 @@ public class BankAccountWithHistory
         * 1. Использовать LINQ (Where+Sum): найти транзакции типа "Deposit", у которых Timestamp.Date == date.Date.
         * 2. Вернуть сумму их Amount. Если нет — вернуть 0.
         */
-        throw new NotImplementedException();
+
+        return history
+            .Where(t => t.Type == "Deposit" && t.Timestamp.Date == date.Date)
+            .Sum(t => t.Amount);
     }
 }
